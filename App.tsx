@@ -7,7 +7,8 @@ import { Contact } from "./components/Contact";
 import { Footer } from "./components/Footer";
 import { Login } from "./components/Login";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
-import { STORAGE_KEYS } from "./constants";
+import { MaintenancePage } from "./components/MaintenancePage";
+import { MAINTENANCE_CONFIG, STORAGE_KEYS } from "./constants";
 import { PageName } from "./types";
 
 const App: React.FC = () => {
@@ -38,6 +39,10 @@ const App: React.FC = () => {
         onBack={() => setCurrentPage("home")}
       />
     );
+  }
+
+  if (MAINTENANCE_CONFIG.ENABLED) {
+    return <MaintenancePage onAdminLogin={() => setCurrentPage("login")} />;
   }
 
   return (

@@ -1,3 +1,34 @@
+// ===== Maintenance Mode =====
+export const MAINTENANCE_CONFIG = {
+  ENABLED: true,
+  VERSION_TARGET: "v2.0",
+  PROGRESS_PERCENT: 68,
+  STATUS_LABEL: "Pemeliharaan & Pembaruan Sistem",
+  ESTIMATED_NOTE: "Segera Hadir Kembali",
+  ROADMAP: [
+    {
+      title: "Audit Arsitektur & Keamanan",
+      detail: "Backup data & optimasi fondasi sistem",
+      status: "done" as const,
+    },
+    {
+      title: "Redesign UI/UX Menyeluruh",
+      detail: "Merancang antarmuka modern & pengalaman interaktif",
+      status: "in_progress" as const,
+    },
+    {
+      title: "Pembaruan Portofolio & Layanan",
+      detail: "Kurasi studi kasus dan katalog solusi terbaru",
+      status: "in_progress" as const,
+    },
+    {
+      title: "Pengujian Performa & Rilis v2.0",
+      detail: "Final QA, optimasi kecepatan, dan deployment",
+      status: "queued" as const,
+    },
+  ],
+} as const;
+
 // ===== Contact & Social =====
 export const CONTACT = {
   PHONE: "6285705041136",
