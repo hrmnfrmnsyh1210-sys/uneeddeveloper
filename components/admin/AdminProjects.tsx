@@ -47,10 +47,11 @@ interface AdminProjectsProps {
   onAdd: () => void;
 }
 
-const COLORS = {
-  completed: "#10b981",
-  inProgress: "#6366f1",
-  planning: "#f59e0b",
+const STATUS_COLORS_MAP: Record<string, string> = {
+  Completed: "#10b981",
+  "In Progress": "#6366f1",
+  Pending: "#f59e0b",
+  Cancelled: "#ef4444",
 };
 
 const STATUS_COLORS = ["#10b981", "#6366f1", "#f59e0b", "#ec4899", "#8b5cf6"];
@@ -58,11 +59,15 @@ const STATUS_COLORS = ["#10b981", "#6366f1", "#f59e0b", "#ec4899", "#8b5cf6"];
 const getStatusBadgeClass = (status: string): string => {
   switch (status) {
     case "Completed":
-      return "bg-green-500/20 text-green-400";
+      return "bg-lime/15 text-lime";
     case "In Progress":
-      return "bg-indigo-500/20 text-indigo-400";
+      return "bg-azure/15 text-azure";
+    case "Pending":
+      return "bg-amber-500/20 text-amber-400";
+    case "Cancelled":
+      return "bg-red-500/20 text-red-400";
     default:
-      return "bg-slate-500/20 text-slate-400";
+      return "bg-white/10 text-mist";
   }
 };
 
@@ -102,28 +107,14 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
     projects.length > 0 ? totalValue / projects.length : 0;
 
   // Project status distribution
-  const statusDistribution = [
-    {
-      name: "Completed",
-      count: projects.filter((p) => p.status === "Completed").length,
-      value: completedValue,
-      color: COLORS.completed,
-    },
-    {
-      name: "In Progress",
-      count: projects.filter((p) => p.status === "In Progress").length,
-      value: inProgressValue,
-      color: COLORS.inProgress,
-    },
-    {
-      name: "Planning",
-      count: projects.filter((p) => p.status === "Planning").length,
-      value: projects
-        .filter((p) => p.status === "Planning")
-        .reduce((sum, p) => sum + p.value, 0),
-      color: COLORS.planning,
-    },
-  ].filter((item) => item.count > 0);
+  const statusDistribution = PROJECT_STATUSES.map((status) => ({
+    name: status,
+    count: projects.filter((p) => p.status === status).length,
+    value: projects
+      .filter((p) => p.status === status)
+      .reduce((sum, p) => sum + p.value, 0),
+    color: STATUS_COLORS_MAP[status] ?? "#6366f1",
+  })).filter((item) => item.count > 0);
 
   // Top projects by value
   const topProjects = [...projects]
@@ -173,14 +164,14 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-slate-800/95 backdrop-blur-sm border border-slate-600 rounded-xl p-4 shadow-2xl">
-          <p className="text-white font-bold mb-2">{label}</p>
+        <div className="bg-[#101C40]/95 backdrop-blur-sm border border-white/15 rounded-xl p-4 shadow-2xl">
+          <p className="text-chalk font-bold mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div
               key={index}
               className="flex items-center justify-between gap-4 mb-1"
             >
-              <span className="text-slate-300 text-sm">{entry.name}:</span>
+              <span className="text-chalk/80 text-sm">{entry.name}:</span>
               <span className="font-bold" style={{ color: entry.color }}>
                 {entry.name.includes("Value") || entry.name.includes("value")
                   ? formatRupiah(entry.value)
@@ -226,8 +217,8 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white">Manajemen Project</h2>
-          <p className="text-slate-400 text-sm mt-1">
+          <h2 className="text-2xl font-bold text-chalk">Manajemen Project</h2>
+          <p className="text-mist text-sm mt-1">
             Total: {projects.length} project • Value: {formatRupiah(totalValue)}
           </p>
         </div>
@@ -238,15 +229,15 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
 
       {showAddProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
-          <div className="relative w-full max-w-lg bg-slate-800 rounded-xl border border-slate-700 shadow-2xl p-6">
+          <div className="absolute inset-0 bg-ink/80 backdrop-blur-sm" onClick={onCancel} />
+          <div className="relative w-full max-w-lg bg-[#101C40] rounded-xl border border-white/10 shadow-2xl p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-chalk">
                 {editingProjectId ? "Edit Project" : "Tambah Project"}
               </h3>
               <button
                 onClick={onCancel}
-                className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-700 rounded-lg transition-colors"
+                className="p-1.5 text-mist hover:text-chalk hover:bg-white/10 rounded-lg transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -310,51 +301,51 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
       {/* Statistics Cards */}
       {projects.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 border border-green-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-green-500/10 transition-all">
+          <div className="bg-gradient-to-br from-lime/10 to-forest/10 border border-lime/20 rounded-xl p-5 hover:shadow-lg hover:shadow-lime/10 transition-all">
             <div className="flex items-center justify-between mb-3">
-              <div className="bg-green-500/20 p-2.5 rounded-lg">
-                <FolderKanban className="w-5 h-5 text-green-400" />
+              <div className="bg-lime/15 p-2.5 rounded-lg">
+                <FolderKanban className="w-5 h-5 text-lime" />
               </div>
             </div>
-            <p className="text-green-400 text-sm font-medium mb-1">Completed</p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-lime text-sm font-medium mb-1">Completed</p>
+            <p className="text-2xl font-bold text-chalk">
               {projects.filter((p) => p.status === "Completed").length}
             </p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-mist mt-1">
               {formatRupiah(completedValue)}
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-indigo-500/10 to-indigo-600/10 border border-indigo-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-indigo-500/10 transition-all">
+          <div className="bg-gradient-to-br from-azure/10 to-azure/10 border border-azure/20 rounded-xl p-5 hover:shadow-lg hover:shadow-azure/10 transition-all">
             <div className="flex items-center justify-between mb-3">
-              <div className="bg-indigo-500/20 p-2.5 rounded-lg">
-                <Clock className="w-5 h-5 text-indigo-400" />
+              <div className="bg-azure/15 p-2.5 rounded-lg">
+                <Clock className="w-5 h-5 text-azure" />
               </div>
             </div>
-            <p className="text-indigo-400 text-sm font-medium mb-1">
+            <p className="text-azure text-sm font-medium mb-1">
               In Progress
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold text-chalk">
               {projects.filter((p) => p.status === "In Progress").length}
             </p>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-mist mt-1">
               {formatRupiah(inProgressValue)}
             </p>
           </div>
 
-          <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/10 border border-purple-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+          <div className="bg-gradient-to-br from-forest/15 to-forest/5 border border-forest/30 rounded-xl p-5 hover:shadow-lg hover:shadow-forest/10 transition-all">
             <div className="flex items-center justify-between mb-3">
-              <div className="bg-purple-500/20 p-2.5 rounded-lg">
-                <TrendingUp className="w-5 h-5 text-purple-400" />
+              <div className="bg-forest/20 p-2.5 rounded-lg">
+                <TrendingUp className="w-5 h-5 text-lime/80" />
               </div>
             </div>
-            <p className="text-purple-400 text-sm font-medium mb-1">
+            <p className="text-lime/80 text-sm font-medium mb-1">
               Total Value
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold text-chalk">
               {formatRupiah(totalValue)}
             </p>
-            <p className="text-xs text-slate-400 mt-1">All projects</p>
+            <p className="text-xs text-mist mt-1">All projects</p>
           </div>
 
           <div className="bg-gradient-to-br from-orange-500/10 to-orange-600/10 border border-orange-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-orange-500/10 transition-all">
@@ -366,10 +357,10 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
             <p className="text-orange-400 text-sm font-medium mb-1">
               Avg Value
             </p>
-            <p className="text-2xl font-bold text-white">
+            <p className="text-2xl font-bold text-chalk">
               {formatRupiah(avgProjectValue)}
             </p>
-            <p className="text-xs text-slate-400 mt-1">Per project</p>
+            <p className="text-xs text-mist mt-1">Per project</p>
           </div>
         </div>
       )}
@@ -378,12 +369,12 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
       {projects.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Project Status Distribution */}
-          <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-green-500/30 transition-colors">
+          <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-lime/30 transition-colors">
             <div className="mb-6">
-              <h3 className="text-lg font-bold text-white mb-1">
+              <h3 className="text-lg font-bold text-chalk mb-1">
                 Project Status
               </h3>
-              <p className="text-slate-400 text-sm">
+              <p className="text-mist text-sm">
                 Distribusi status project
               </p>
             </div>
@@ -416,15 +407,15 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
                           className="w-3 h-3 rounded-full"
                           style={{ backgroundColor: item.color }}
                         />
-                        <span className="text-slate-300 text-sm font-medium">
+                        <span className="text-chalk/80 text-sm font-medium">
                           {item.name}
                         </span>
                       </div>
-                      <span className="text-white font-bold text-sm">
+                      <span className="text-chalk font-bold text-sm">
                         {item.count}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 ml-5">
+                    <p className="text-xs text-mist ml-5">
                       {formatRupiah(item.value)}
                     </p>
                   </div>
@@ -434,12 +425,12 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
           </div>
 
           {/* Top Projects by Value */}
-          <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-indigo-500/30 transition-colors">
+          <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-azure/30 transition-colors">
             <div className="mb-6">
-              <h3 className="text-lg font-bold text-white mb-1">
+              <h3 className="text-lg font-bold text-chalk mb-1">
                 Top Projects
               </h3>
-              <p className="text-slate-400 text-sm">
+              <p className="text-mist text-sm">
                 5 project dengan value tertinggi
               </p>
             </div>
@@ -478,10 +469,10 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
       {projects.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Top Clients */}
-          <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-purple-500/30 transition-colors">
+          <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-forest/40 transition-colors">
             <div className="mb-6">
-              <h3 className="text-lg font-bold text-white mb-1">Top Clients</h3>
-              <p className="text-slate-400 text-sm">
+              <h3 className="text-lg font-bold text-chalk mb-1">Top Clients</h3>
+              <p className="text-mist text-sm">
                 Klien dengan project terbanyak
               </p>
             </div>
@@ -519,12 +510,12 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
           </div>
 
           {/* Upcoming Deadlines */}
-          <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-orange-500/30 transition-colors">
+          <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-orange-500/30 transition-colors">
             <div className="mb-6">
-              <h3 className="text-lg font-bold text-white mb-1">
+              <h3 className="text-lg font-bold text-chalk mb-1">
                 Upcoming Deadlines
               </h3>
-              <p className="text-slate-400 text-sm">
+              <p className="text-mist text-sm">
                 Deadline dalam 30 hari ke depan
               </p>
             </div>
@@ -539,13 +530,13 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
                   return (
                     <div
                       key={project.id}
-                      className="flex items-center justify-between p-3 bg-slate-700/50 rounded-lg hover:bg-slate-700 transition-colors"
+                      className="flex items-center justify-between p-3 bg-white/[0.05] rounded-lg hover:bg-white/10 transition-colors"
                     >
                       <div className="flex-1 min-w-0 mr-4">
-                        <p className="text-white font-medium text-sm truncate">
+                        <p className="text-chalk font-medium text-sm truncate">
                           {project.name}
                         </p>
-                        <p className="text-slate-400 text-xs mt-1">
+                        <p className="text-mist text-xs mt-1">
                           {project.client}
                         </p>
                       </div>
@@ -556,12 +547,12 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
                               ? "bg-red-500/20 text-red-400"
                               : daysUntilDeadline <= 14
                                 ? "bg-orange-500/20 text-orange-400"
-                                : "bg-blue-500/20 text-blue-400"
+                                : "bg-azure/15 text-azure"
                           }`}
                         >
                           {daysUntilDeadline} hari
                         </div>
-                        <p className="text-slate-400 text-xs mt-1">
+                        <p className="text-mist text-xs mt-1">
                           {new Date(project.deadline).toLocaleDateString(
                             "id-ID",
                             {
@@ -576,7 +567,7 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
                 })}
               </div>
             ) : (
-              <div className="h-[220px] flex items-center justify-center text-slate-500">
+              <div className="h-[220px] flex items-center justify-center text-mist/70">
                 Tidak ada deadline mendekati
               </div>
             )}
@@ -586,20 +577,20 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-mist/70" />
         <input
           type="text"
           placeholder="Cari project, klien, atau status..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full bg-[#101C40] border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-chalk placeholder-mist/40 focus:outline-none focus:ring-2 focus:ring-azure"
         />
       </div>
 
       {/* Projects Table */}
-      <div className="overflow-x-auto bg-slate-800 rounded-xl border border-slate-700">
+      <div className="overflow-x-auto bg-[#101C40] rounded-xl border border-white/10">
         <table className="w-full text-left min-w-[800px] md:min-w-full">
-          <thead className="bg-slate-900 text-slate-400 text-sm uppercase">
+          <thead className="bg-[#0B1430] text-mist text-sm uppercase">
             <tr>
               <th className="p-4 font-medium">Project Name</th>
               <th className="p-4 font-medium">Client</th>
@@ -609,16 +600,16 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
               <th className="p-4 font-medium text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-700">
+          <tbody className="divide-y divide-white/10">
             {projects.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500">
+                <td colSpan={6} className="p-8 text-center text-mist/70">
                   Belum ada data project. Klik "Project Baru" untuk menambahkan.
                 </td>
               </tr>
             ) : filteredProjects.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500">
+                <td colSpan={6} className="p-8 text-center text-mist/70">
                   Tidak ada project yang cocok dengan "{searchQuery}".
                 </td>
               </tr>
@@ -626,19 +617,21 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
               filteredProjects.map((p) => (
                 <tr
                   key={p.id}
-                  className="text-slate-300 hover:bg-slate-700/50 transition-colors"
+                  className="text-chalk/80 hover:bg-white/[0.05] transition-colors"
                 >
-                  <td className="p-4 font-medium text-white">{p.name}</td>
+                  <td className="p-4 font-medium text-chalk">{p.name}</td>
                   <td className="p-4">{p.client}</td>
-                  <td className="p-4 font-medium text-green-400">
+                  <td className="p-4 font-medium text-lime">
                     {formatRupiah(p.value)}
                   </td>
                   <td className="p-4 text-sm">
-                    {new Date(p.deadline).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {p.deadline && !Number.isNaN(new Date(p.deadline).getTime())
+                      ? new Date(p.deadline).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "-"}
                   </td>
                   <td className="p-4">
                     <span
@@ -653,14 +646,14 @@ export const AdminProjects: React.FC<AdminProjectsProps> = ({
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => onEdit(p)}
-                        className="text-indigo-400 hover:text-indigo-300 transition-colors p-2 hover:bg-slate-700 rounded-lg"
+                        className="text-azure hover:text-azure/80 transition-colors p-2 hover:bg-white/10 rounded-lg"
                         title="Edit project"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => onDelete(p.id)}
-                        className="text-red-400 hover:text-red-300 transition-colors p-2 hover:bg-slate-700 rounded-lg"
+                        className="text-red-400 hover:text-red-300 transition-colors p-2 hover:bg-white/10 rounded-lg"
                         title="Hapus project"
                       >
                         <Trash2 className="w-4 h-4" />

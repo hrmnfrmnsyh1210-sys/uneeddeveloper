@@ -6,13 +6,13 @@ import {
   BarChart3,
   LogOut,
   Cloud,
-  Code2,
   Menu,
   X,
   Users,
   Image,
 } from "lucide-react";
 import { AdminTab } from "../../constants";
+import { BrandMark } from "../BrandMark";
 import { useAdminData } from "./useAdminData";
 import { AdminOverview } from "./AdminOverview";
 import { AdminProjects } from "./AdminProjects";
@@ -45,6 +45,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
     setActiveTab(tab);
     setIsMobileMenuOpen(false);
   };
+
+  const activeTabLabel =
+    TABS.find((tab) => tab.id === activeTab)?.label ?? "Overview";
 
   const renderContent = () => {
     switch (activeTab) {
@@ -155,18 +158,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col md:flex-row text-slate-100 font-sans">
+    <div className="admin-shell relative min-h-screen bg-ink flex flex-col md:flex-row text-chalk font-sans selection:bg-lime selection:text-ink">
+      {/* Ambient brand glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute right-[-10%] top-[-18%] h-[480px] w-[480px] rounded-full bg-azure/10 blur-[140px]" />
+        <div className="absolute bottom-[-20%] left-[10%] h-[520px] w-[520px] rounded-full bg-forest/10 blur-[150px]" />
+      </div>
+
       {/* Mobile Header */}
-      <div className="md:hidden bg-slate-900 border-b border-slate-800 p-4 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-2">
-          <div className="bg-indigo-600 p-1.5 rounded-lg text-white">
-            <Code2 className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-lg">Uneed Admin</span>
+      <div className="md:hidden bg-ink/85 backdrop-blur-xl border-b border-white/10 p-4 flex items-center justify-between sticky top-0 z-30">
+        <div className="flex items-center gap-2.5">
+          <BrandMark className="h-8 w-8 shrink-0" />
+          <span className="font-display text-lg font-semibold tracking-[0.05em]">
+            UNEED<span className="text-gradient-brand">ADMIN</span>
+          </span>
         </div>
         <button
+          type="button"
+          aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className="text-slate-300 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+          className="text-mist hover:text-lime p-1.5 rounded-lg hover:bg-white/5 transition-colors"
         >
           {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -175,57 +186,74 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
       {/* Overlay */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden animate-in fade-in"
+          className="fixed inset-0 bg-ink/80 backdrop-blur-sm z-40 md:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#081027]/95 backdrop-blur-xl border-r border-white/10 flex flex-col transition-transform duration-300 ease-in-out md:translate-x-0 ${
           isMobileMenuOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="bg-indigo-600 p-2 rounded-lg text-white">
-              <Code2 className="w-5 h-5" />
+        <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <BrandMark className="h-9 w-9 shrink-0" />
+            <div>
+              <div className="font-display text-lg font-semibold leading-none tracking-[0.06em]">
+                UNEED<span className="text-gradient-brand">ADMIN</span>
+              </div>
+              <div className="mt-1 font-sans text-[9px] uppercase tracking-[0.22em] text-mist/70">
+                Control Panel
+              </div>
             </div>
-            <span className="font-bold text-lg">Uneed Admin</span>
           </div>
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="md:hidden text-slate-400 hover:text-white"
+            className="md:hidden text-mist hover:text-lime"
+            aria-label="Tutup sidebar"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => handleNavClick(tab.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${
-                activeTab === tab.id
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
-              }`}
-            >
-              {tab.id === "database" && data.syncStatus === "success" ? (
-                <Cloud className="w-5 h-5 text-green-400" />
-              ) : (
-                tab.icon
-              )}
-              <span>{tab.label}</span>
-            </button>
-          ))}
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleNavClick(tab.id)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
+                  isActive
+                    ? "bg-gradient-to-r from-azure/25 via-forest/15 to-lime/10 text-chalk border-lime/25 shadow-[0_10px_30px_-18px_rgba(122,224,58,0.6)]"
+                    : "border-transparent text-mist hover:bg-white/5 hover:text-chalk"
+                }`}
+              >
+                <span className={isActive ? "text-lime" : "text-mist/80"}>
+                  {tab.id === "database" && data.syncStatus === "success" ? (
+                    <Cloud className="w-5 h-5 text-lime" />
+                  ) : (
+                    tab.icon
+                  )}
+                </span>
+                <span className="font-medium">{tab.label}</span>
+                {isActive && (
+                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-lime" />
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800">
+        <div className="p-4 border-t border-white/10">
           <button
+            type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-transparent text-red-300 hover:bg-red-500/10 hover:border-red-500/20 transition-colors"
           >
             <LogOut className="w-5 h-5" />
             <span>Logout</span>
@@ -234,8 +262,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onLogout }) => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 md:ml-64 p-4 md:p-8 overflow-y-auto min-h-[calc(100vh-65px)] md:min-h-screen">
-        {renderContent()}
+      <main className="relative z-10 flex-1 md:ml-64 p-4 md:p-8 lg:p-10 overflow-y-auto min-h-[calc(100vh-65px)] md:min-h-screen">
+        <div className="mx-auto w-full max-w-[1400px]">
+          <div className="mb-6 hidden items-center gap-3 font-sans text-[10px] uppercase tracking-[0.24em] text-mist/70 md:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-lime" />
+            Panel Admin
+            <span className="text-mist/40">/</span>
+            <span className="text-chalk/80">{activeTabLabel}</span>
+          </div>
+          {renderContent()}
+        </div>
       </main>
     </div>
   );

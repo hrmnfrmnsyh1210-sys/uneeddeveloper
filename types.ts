@@ -41,6 +41,7 @@ export interface AdminUser {
 
 export type ProjectStatus = "Pending" | "In Progress" | "Completed" | "Cancelled";
 export type TransactionType = "Income" | "Expense";
+export type TransactionStatus = "paid" | "pending" | "overdue";
 
 export interface AdminProject {
   id: string;
@@ -69,6 +70,7 @@ export interface Transaction {
   amount: number;
   projectId: string;
   type: TransactionType;
+  status: TransactionStatus;
   splits?: RevenueSplit[];
 }
 
@@ -89,6 +91,8 @@ export interface PortfolioItem {
   category: string;
   description: string;
   link: string;
+  imageUrl?: string;
+  tech?: string;
 }
 
 // ===== Navigation Types =====

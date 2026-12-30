@@ -79,12 +79,18 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   const growthRate =
     prevMonth > 0 ? ((lastMonth - prevMonth) / prevMonth) * 100 : 0;
 
-  // Total revenue
-  const totalRevenue = transactions.reduce((sum, t) => sum + t.amount, 0);
+  // Total revenue (hanya pemasukan)
+  const incomeTransactions = transactions.filter((t) => t.type === "Income");
+  const totalRevenue = incomeTransactions.reduce(
+    (sum, t) => sum + t.amount,
+    0,
+  );
 
   // Calculate average transaction
   const avgTransaction =
-    transactions.length > 0 ? totalRevenue / transactions.length : 0;
+    incomeTransactions.length > 0
+      ? totalRevenue / incomeTransactions.length
+      : 0;
 
   // Revenue by status
   const revenueByStatus = [
@@ -178,10 +184,10 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       value: formatRupiah(totalRevenue),
       subtitle: "Pendapatan keseluruhan",
       icon: <DollarSign className="w-6 h-6" />,
-      iconBg: "bg-gradient-to-br from-indigo-500 to-indigo-600",
-      textColor: "text-indigo-400",
-      bgGradient: "from-indigo-500/10 to-indigo-600/10",
-      borderColor: "border-indigo-500/20",
+      iconBg: "bg-gradient-to-br from-azure to-forest",
+      textColor: "text-azure",
+      bgGradient: "from-azure/10 to-azure/10",
+      borderColor: "border-azure/20",
       growth: growthRate,
     },
     {
@@ -189,20 +195,20 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       value: formatRupiah(netProfit),
       subtitle: "Keuntungan bersih",
       icon: <TrendingUp className="w-6 h-6" />,
-      iconBg: "bg-gradient-to-br from-green-500 to-green-600",
-      textColor: "text-green-400",
-      bgGradient: "from-green-500/10 to-green-600/10",
-      borderColor: "border-green-500/20",
+      iconBg: "bg-gradient-to-br from-lime to-forest",
+      textColor: "text-lime",
+      bgGradient: "from-lime/10 to-forest/10",
+      borderColor: "border-lime/20",
     },
     {
       label: "Active Projects",
       value: activeProjectsCount,
       subtitle: "Sedang dikerjakan",
       icon: <FolderKanban className="w-6 h-6" />,
-      iconBg: "bg-gradient-to-br from-purple-500 to-purple-600",
-      textColor: "text-purple-400",
-      bgGradient: "from-purple-500/10 to-purple-600/10",
-      borderColor: "border-purple-500/20",
+      iconBg: "bg-gradient-to-br from-forest to-forest/70",
+      textColor: "text-lime/80",
+      bgGradient: "from-forest/15 to-forest/5",
+      borderColor: "border-forest/30",
     },
     {
       label: "Completed",
@@ -210,7 +216,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       subtitle: "Project selesai",
       icon: <Code2 className="w-6 h-6" />,
       iconBg: "bg-gradient-to-br from-teal-500 to-teal-600",
-      textColor: "text-teal-400",
+      textColor: "text-azure",
       bgGradient: "from-teal-500/10 to-teal-600/10",
       borderColor: "border-teal-500/20",
     },
@@ -219,14 +225,14 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-slate-800/95 backdrop-blur-sm border border-slate-600 rounded-xl p-4 shadow-2xl">
-          <p className="text-white font-bold mb-2">{label}</p>
+        <div className="bg-[#101C40]/95 backdrop-blur-sm border border-white/15 rounded-xl p-4 shadow-2xl">
+          <p className="text-chalk font-bold mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div
               key={index}
               className="flex items-center justify-between gap-4 mb-1"
             >
-              <span className="text-slate-300 text-sm">{entry.name}:</span>
+              <span className="text-chalk/80 text-sm">{entry.name}:</span>
               <span className="font-bold" style={{ color: entry.color }}>
                 {entry.name.includes("Revenue") ||
                 entry.name.includes("Cumulative")
@@ -274,14 +280,14 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-3xl font-bold text-white mb-2">
+          <h2 className="text-3xl font-bold text-chalk mb-2">
             Dashboard Overview
           </h2>
-          <p className="text-slate-400">Ringkasan performa bisnis real-time</p>
+          <p className="text-mist">Ringkasan performa bisnis real-time</p>
         </div>
-        <div className="hidden md:flex items-center gap-2 bg-slate-800 px-4 py-2 rounded-xl border border-slate-700">
-          <Activity className="w-4 h-4 text-green-400 animate-pulse" />
-          <span className="text-slate-300 text-sm font-medium">Live</span>
+        <div className="hidden md:flex items-center gap-2 bg-[#101C40] px-4 py-2 rounded-xl border border-white/10">
+          <Activity className="w-4 h-4 text-lime animate-pulse" />
+          <span className="text-chalk/80 text-sm font-medium">Live</span>
         </div>
       </div>
 
@@ -294,7 +300,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
           >
             <div className="flex items-start justify-between mb-4">
               <div
-                className={`${card.iconBg} p-3 rounded-xl text-white shadow-lg group-hover:scale-110 transition-transform`}
+                className={`${card.iconBg} p-3 rounded-xl text-chalk shadow-lg group-hover:scale-110 transition-transform`}
               >
                 {card.icon}
               </div>
@@ -302,7 +308,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 <div
                   className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-bold ${
                     card.growth > 0
-                      ? "bg-green-500/20 text-green-400"
+                      ? "bg-lime/15 text-lime"
                       : "bg-red-500/20 text-red-400"
                   }`}
                 >
@@ -315,15 +321,15 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                 </div>
               )}
             </div>
-            <h3 className="text-slate-400 font-medium text-sm mb-2">
+            <h3 className="text-mist font-medium text-sm mb-2">
               {card.label}
             </h3>
             <p
-              className={`text-3xl font-bold text-white mb-1 ${card.textColor}`}
+              className={`text-3xl font-bold text-chalk mb-1 ${card.textColor}`}
             >
               {card.value}
             </p>
-            <p className="text-xs text-slate-500">{card.subtitle}</p>
+            <p className="text-xs text-mist/70">{card.subtitle}</p>
           </div>
         ))}
       </div>
@@ -331,24 +337,24 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
       {/* Main Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Trend - 2 columns */}
-        <div className="lg:col-span-2 bg-slate-800 rounded-2xl border border-slate-700 p-6 hover:border-indigo-500/30 transition-colors">
+        <div className="lg:col-span-2 bg-[#101C40] rounded-2xl border border-white/10 p-6 hover:border-azure/30 transition-colors">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-xl font-bold text-white mb-1">
+              <h3 className="text-xl font-bold text-chalk mb-1">
                 Revenue Trend
               </h3>
-              <p className="text-slate-400 text-sm">
+              <p className="text-mist text-sm">
                 Pendapatan bulanan & kumulatif
               </p>
             </div>
             <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-indigo-500"></div>
-                <span className="text-slate-400">Monthly</span>
+                <div className="w-3 h-3 rounded-full bg-azure"></div>
+                <span className="text-mist">Monthly</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                <span className="text-slate-400">Cumulative</span>
+                <div className="w-3 h-3 rounded-full bg-lime"></div>
+                <span className="text-mist">Cumulative</span>
               </div>
             </div>
           </div>
@@ -389,7 +395,7 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
               </ComposedChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-80 flex flex-col items-center justify-center text-slate-500 border-2 border-dashed border-slate-700 rounded-xl">
+            <div className="h-80 flex flex-col items-center justify-center text-mist/70 border-2 border-dashed border-white/10 rounded-xl">
               <BarChart3 className="w-16 h-16 mb-3 opacity-30" />
               <p className="text-lg font-medium">Belum ada data transaksi</p>
             </div>
@@ -397,12 +403,12 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
         </div>
 
         {/* Performance Radar - 1 column */}
-        <div className="bg-slate-800 rounded-2xl border border-slate-700 p-6 hover:border-purple-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-2xl border border-white/10 p-6 hover:border-forest/40 transition-colors">
           <div className="mb-6">
-            <h3 className="text-xl font-bold text-white mb-1">
+            <h3 className="text-xl font-bold text-chalk mb-1">
               Performance Score
             </h3>
-            <p className="text-slate-400 text-sm">Analisis performa bisnis</p>
+            <p className="text-mist text-sm">Analisis performa bisnis</p>
           </div>
           <ResponsiveContainer width="100%" height={280}>
             <RadarChart data={performanceData}>
@@ -423,27 +429,27 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
 
       {/* Recent Transactions */}
       {recentTransactions.length > 0 && (
-        <div className="bg-slate-800 rounded-2xl border border-slate-700 p-6">
+        <div className="bg-[#101C40] rounded-2xl border border-white/10 p-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="text-xl font-bold text-white mb-1">
+              <h3 className="text-xl font-bold text-chalk mb-1">
                 Recent Transactions
               </h3>
-              <p className="text-slate-400 text-sm">4 transaksi terbaru</p>
+              <p className="text-mist text-sm">4 transaksi terbaru</p>
             </div>
-            <Clock className="w-5 h-5 text-slate-400" />
+            <Clock className="w-5 h-5 text-mist" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {recentTransactions.map((transaction) => (
               <div
                 key={transaction.id}
-                className="bg-slate-700/50 p-4 rounded-xl hover:bg-slate-700 transition-colors border border-slate-600/50 hover:border-indigo-500/50"
+                className="bg-white/[0.05] p-4 rounded-xl hover:bg-white/10 transition-colors border border-white/15/50 hover:border-azure/50"
               >
                 <div className="flex items-start justify-between mb-3">
                   <span
                     className={`px-2 py-1 rounded-lg text-xs font-bold ${
                       transaction.status === "paid"
-                        ? "bg-green-500/20 text-green-400"
+                        ? "bg-lime/15 text-lime"
                         : transaction.status === "pending"
                           ? "bg-yellow-500/20 text-yellow-400"
                           : "bg-red-500/20 text-red-400"
@@ -456,17 +462,24 @@ export const AdminOverview: React.FC<AdminOverviewProps> = ({
                         : "Overdue"}
                   </span>
                 </div>
-                <p className="text-white font-medium text-sm mb-2 line-clamp-2">
+                <p className="text-chalk font-medium text-sm mb-2 line-clamp-2">
                   {transaction.description}
                 </p>
-                <div className="flex items-center gap-2 text-slate-400 text-xs mb-2">
+                <div className="flex items-center gap-2 text-mist text-xs mb-2">
                   <Calendar className="w-3 h-3" />
                   {new Date(transaction.date).toLocaleDateString("id-ID", {
                     day: "numeric",
                     month: "short",
                   })}
                 </div>
-                <p className="text-green-400 font-bold text-lg">
+                <p
+                  className={`font-bold text-lg ${
+                    transaction.type === "Income"
+                      ? "text-lime"
+                      : "text-red-400"
+                  }`}
+                >
+                  {transaction.type === "Income" ? "+" : "-"}{" "}
                   {formatRupiah(transaction.amount)}
                 </p>
               </div>

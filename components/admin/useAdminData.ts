@@ -16,8 +16,16 @@ import {
   DEFAULT_PORTFOLIO_FORM,
   getDefaultTransactionForm,
 } from "../../constants";
+import { DEFAULT_PORTFOLIO } from "../../constants/portfolioSeed";
 import { parseLocalStorage, generateId, getTodayISO } from "../../utils/helpers";
 import { fetchBin, updateBin, createBin, CloudData } from "../../services/jsonBinService";
+import { TransactionStatus } from "../../types";
+
+const normalizeTransactions = (items: Transaction[]): Transaction[] =>
+  (Array.isArray(items) ? items : []).map((t) => ({
+    ...t,
+    status: (t.status ?? "paid") as TransactionStatus,
+  }));
 
 export const useAdminData = () => {
   // ===== Core Data =====
@@ -25,14 +33,19 @@ export const useAdminData = () => {
     parseLocalStorage(STORAGE_KEYS.ADMIN_PROJECTS, [])
   );
   const [transactions, setTransactions] = useState<Transaction[]>(() =>
-    parseLocalStorage(STORAGE_KEYS.ADMIN_TRANSACTIONS, [])
+    normalizeTransactions(parseLocalStorage(STORAGE_KEYS.ADMIN_TRANSACTIONS, []))
   );
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>(() =>
     parseLocalStorage(STORAGE_KEYS.TEAM_MEMBERS, [])
   );
-  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(() =>
-    parseLocalStorage(STORAGE_KEYS.PORTFOLIO_ITEMS, [])
-  );
+  const [portfolioItems, setPortfolioItems] = useState<PortfolioItem[]>(() => {
+    const stored = parseLocalStorage<PortfolioItem[] | null>(
+      STORAGE_KEYS.PORTFOLIO_ITEMS,
+      null
+    );
+    if (Array.isArray(stored)) return stored;
+    return DEFAULT_PORTFOLIO;
+  });
 
   // ===== Cloud Config =====
   const [jsonBinConfig, setJsonBinConfig] = useState<JsonBinConfig>({
@@ -103,9 +116,11 @@ export const useAdminData = () => {
       const record = await fetchBin(binId, apiKey);
       if (record) {
         const cloudProjects = record.projects || [];
-        const cloudTransactions = record.transactions || [];
+        const cloudTransactions = normalizeTransactions(record.transactions || []);
         const cloudTeamMembers = record.teamMembers || [];
-        const cloudPortfolioItems = record.portfolioItems || [];
+        const cloudPortfolioItems = Array.isArray(record.portfolioItems)
+          ? record.portfolioItems
+          : DEFAULT_PORTFOLIO;
         setProjects(cloudProjects);
         setTransactions(cloudTransactions);
         setTeamMembers(cloudTeamMembers);
@@ -251,6 +266,8 @@ export const useAdminData = () => {
         amount: Number(newTrans.amount),
         projectId: newTrans.projectId || "",
         type: (newTrans.type || "Income") as TransactionType,
+        status: (newTrans.status || "paid") as TransactionStatus,
+        splits: newTrans.splits,
       };
       updatedTransactions = [...transactions, trans];
     }
@@ -293,6 +310,7 @@ export const useAdminData = () => {
       projects,
       transactions,
       teamMembers,
+      portfolioItems,
       exportedAt: new Date().toISOString(),
       app: "Uneed Developer Admin",
     };

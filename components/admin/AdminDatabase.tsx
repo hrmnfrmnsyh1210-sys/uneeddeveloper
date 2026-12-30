@@ -35,11 +35,11 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-white">
+        <h2 className="text-2xl font-bold text-chalk">
           Database Online (JSONBin)
         </h2>
         {syncStatus === "success" && (
-          <span className="text-green-400 flex items-center gap-2 text-sm">
+          <span className="text-lime flex items-center gap-2 text-sm">
             <CheckCircle2 className="w-4 h-4" /> Terhubung
           </span>
         )}
@@ -51,7 +51,7 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
       </div>
 
       {/* Instructions */}
-      <div className="bg-blue-900/20 border border-blue-500/30 p-4 rounded-xl text-blue-200 text-sm">
+      <div className="bg-azure/10 border border-azure/30 p-4 rounded-xl text-chalk/80 text-sm">
         <p className="font-bold mb-1">Agar data muncul di perangkat lain:</p>
         <ol className="list-decimal list-inside space-y-1">
           <li>
@@ -68,8 +68,8 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
       </div>
 
       {/* Config Form */}
-      <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700 max-w-2xl">
-        <h3 className="text-lg font-bold text-white mb-4">Konfigurasi</h3>
+      <div className="bg-[#101C40] p-6 rounded-2xl border border-white/10 max-w-2xl">
+        <h3 className="text-lg font-bold text-chalk mb-4">Konfigurasi</h3>
         <div className="space-y-4">
           <div>
             <FormInput
@@ -82,18 +82,18 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
                 setJsonBinConfig({ ...jsonBinConfig, apiKey: e.target.value })
               }
             />
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-mist/70 mt-1">
               Dapatkan key dari dashboard JSONBin.io
             </p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1">
+            <label className="block text-sm font-medium text-chalk/80 mb-1">
               Bin ID
             </label>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
                 placeholder="Contoh: 65a... (Atau klik 'Buat Baru')"
-                className="w-full bg-slate-900 border border-slate-600 p-3 rounded text-white focus:border-indigo-500 outline-none"
+                className="w-full bg-[#0B1430] border border-white/15 p-3 rounded text-chalk focus:border-azure outline-none"
                 value={jsonBinConfig.binId}
                 onChange={(e) =>
                   setJsonBinConfig({ ...jsonBinConfig, binId: e.target.value })
@@ -102,8 +102,8 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
               <Button
                 onClick={onCreateBin}
                 isLoading={isSyncing}
-                variant="secondary"
-                className="whitespace-nowrap bg-teal-600 hover:bg-teal-500"
+                variant="primary"
+                className="whitespace-nowrap"
                 leftIcon={<PlusCircle className="w-4 h-4" />}
               >
                 Buat Baru (Auto)
@@ -124,27 +124,27 @@ export const AdminDatabase: React.FC<AdminDatabaseProps> = ({
 
       {/* Manual Sync */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
-        <div className="bg-indigo-900/20 p-6 rounded-2xl border border-indigo-500/30">
-          <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-            <Upload className="w-5 h-5 text-indigo-400" /> Force Upload
+        <div className="bg-azure/10 p-6 rounded-2xl border border-azure/30">
+          <h3 className="text-lg font-bold text-chalk mb-2 flex items-center gap-2">
+            <Upload className="w-5 h-5 text-azure" /> Force Upload
           </h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <p className="text-sm text-mist mb-4">
             Paksa upload data saat ini ke cloud (menimpa data cloud).
           </p>
           <Button
             onClick={onUpload}
             isLoading={isSyncing}
-            className="w-full bg-indigo-600 hover:bg-indigo-500"
+            className="w-full bg-azure hover:bg-azure"
           >
             Upload Manual
           </Button>
         </div>
 
-        <div className="bg-teal-900/20 p-6 rounded-2xl border border-teal-500/30">
-          <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
-            <RefreshCw className="w-5 h-5 text-teal-400" /> Force Download
+        <div className="bg-azure/10 p-6 rounded-2xl border border-azure/30">
+          <h3 className="text-lg font-bold text-chalk mb-2 flex items-center gap-2">
+            <RefreshCw className="w-5 h-5 text-azure" /> Force Download
           </h3>
-          <p className="text-sm text-slate-400 mb-4">
+          <p className="text-sm text-mist mb-4">
             Paksa ambil data dari cloud (menimpa data lokal).
           </p>
           <Button

@@ -62,15 +62,17 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
   totalRevenue,
   netProfit,
   completedProjectsCount,
-  getMonthlyRevenue,
   onExport,
 }) => {
   // Calculate comprehensive statistics
   const activeProjectsCount = projects.filter(
     (p) => p.status === "In Progress",
   ).length;
-  const planningProjectsCount = projects.filter(
-    (p) => p.status === "Planning",
+  const pendingProjectsCount = projects.filter(
+    (p) => p.status === "Pending",
+  ).length;
+  const cancelledProjectsCount = projects.filter(
+    (p) => p.status === "Cancelled",
   ).length;
 
   const avgProjectValue =
@@ -111,42 +113,60 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       color: COLORS[1],
     },
     {
-      name: "Planning",
-      value: planningProjectsCount,
+      name: "Pending",
+      value: pendingProjectsCount,
       amount: projects
-        .filter((p) => p.status === "Planning")
+        .filter((p) => p.status === "Pending")
         .reduce((sum, p) => sum + p.value, 0),
       color: COLORS[2],
     },
+    {
+      name: "Cancelled",
+      value: cancelledProjectsCount,
+      amount: projects
+        .filter((p) => p.status === "Cancelled")
+        .reduce((sum, p) => sum + p.value, 0),
+      color: "#ef4444",
+    },
   ].filter((item) => item.value > 0);
 
-  // Monthly trend data with income and expense
-  const monthlyTrendData = getMonthlyRevenue().map((item) => {
-    const month = item.name;
-    const income = transactions
-      .filter((t) => {
-        const date = new Date(t.date);
-        const monthName = date.toLocaleString("id-ID", { month: "short" });
-        return t.type === "Income" && monthName === month.split(" ")[0];
-      })
-      .reduce((sum, t) => sum + t.amount, 0);
+  // Monthly trend data (income, expense, profit) — semua bulan dari transaksi
+  const monthlyTrendMap: Record<
+    string,
+    { month: string; sortKey: number; income: number; expense: number }
+  > = {};
 
-    const expense = transactions
-      .filter((t) => {
-        const date = new Date(t.date);
-        const monthName = date.toLocaleString("id-ID", { month: "short" });
-        return t.type === "Expense" && monthName === month.split(" ")[0];
-      })
-      .reduce((sum, t) => sum + t.amount, 0);
-
-    return {
-      month,
-      revenue: item.value,
-      income,
-      expense,
-      profit: income - expense,
-    };
+  transactions.forEach((t) => {
+    const date = new Date(t.date);
+    if (Number.isNaN(date.getTime())) return;
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    if (!monthlyTrendMap[monthKey]) {
+      monthlyTrendMap[monthKey] = {
+        month: date.toLocaleString("id-ID", {
+          month: "short",
+          year: "2-digit",
+        }),
+        sortKey: date.getFullYear() * 12 + date.getMonth(),
+        income: 0,
+        expense: 0,
+      };
+    }
+    if (t.type === "Income") {
+      monthlyTrendMap[monthKey].income += t.amount;
+    } else {
+      monthlyTrendMap[monthKey].expense += t.amount;
+    }
   });
+
+  const monthlyTrendData = Object.values(monthlyTrendMap)
+    .sort((a, b) => a.sortKey - b.sortKey)
+    .map((item) => ({
+      month: item.month,
+      revenue: item.income,
+      income: item.income,
+      expense: item.expense,
+      profit: item.income - item.expense,
+    }));
 
   // Top clients by project value
   const clientData = projects.reduce(
@@ -226,14 +246,14 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-slate-800/95 backdrop-blur-sm border border-slate-600 rounded-xl p-4 shadow-2xl">
-          <p className="text-white font-bold mb-2">{label}</p>
+        <div className="bg-[#101C40]/95 backdrop-blur-sm border border-white/15 rounded-xl p-4 shadow-2xl">
+          <p className="text-chalk font-bold mb-2">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div
               key={index}
               className="flex items-center justify-between gap-4 mb-1"
             >
-              <span className="text-slate-300 text-sm">{entry.name}:</span>
+              <span className="text-chalk/80 text-sm">{entry.name}:</span>
               <span className="font-bold" style={{ color: entry.color }}>
                 {typeof entry.value === "number" && entry.value > 1000
                   ? formatRupiah(entry.value)
@@ -280,10 +300,10 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl font-bold text-chalk">
             Laporan Komprehensif
           </h2>
-          <p className="text-slate-400 text-sm mt-1">
+          <p className="text-mist text-sm mt-1">
             Ringkasan lengkap performa bisnis & analytics
           </p>
         </div>
@@ -298,45 +318,45 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 border border-green-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-green-500/10 transition-all">
+        <div className="bg-gradient-to-br from-lime/10 to-forest/10 border border-lime/20 rounded-xl p-5 hover:shadow-lg hover:shadow-lime/10 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <div className="bg-green-500/20 p-2.5 rounded-lg">
-              <DollarSign className="w-5 h-5 text-green-400" />
+            <div className="bg-lime/15 p-2.5 rounded-lg">
+              <DollarSign className="w-5 h-5 text-lime" />
             </div>
           </div>
-          <p className="text-green-400 text-sm font-medium mb-1">
+          <p className="text-lime text-sm font-medium mb-1">
             Total Revenue
           </p>
-          <p className="text-2xl font-bold text-white">
+          <p className="text-2xl font-bold text-chalk">
             {formatRupiah(totalRevenue)}
           </p>
-          <p className="text-xs text-slate-400 mt-1">Pendapatan total</p>
+          <p className="text-xs text-mist mt-1">Pendapatan total</p>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-500/10 to-indigo-600/10 border border-indigo-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-indigo-500/10 transition-all">
+        <div className="bg-gradient-to-br from-azure/10 to-azure/10 border border-azure/20 rounded-xl p-5 hover:shadow-lg hover:shadow-azure/10 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <div className="bg-indigo-500/20 p-2.5 rounded-lg">
-              <TrendingUp className="w-5 h-5 text-indigo-400" />
+            <div className="bg-azure/15 p-2.5 rounded-lg">
+              <TrendingUp className="w-5 h-5 text-azure" />
             </div>
           </div>
-          <p className="text-indigo-400 text-sm font-medium mb-1">Net Profit</p>
-          <p className="text-2xl font-bold text-white">
+          <p className="text-azure text-sm font-medium mb-1">Net Profit</p>
+          <p className="text-2xl font-bold text-chalk">
             {formatRupiah(netProfit)}
           </p>
-          <p className="text-xs text-slate-400 mt-1">Margin: {profitMargin}%</p>
+          <p className="text-xs text-mist mt-1">Margin: {profitMargin}%</p>
         </div>
 
-        <div className="bg-gradient-to-br from-purple-500/10 to-purple-600/10 border border-purple-500/20 rounded-xl p-5 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
+        <div className="bg-gradient-to-br from-forest/15 to-forest/5 border border-forest/30 rounded-xl p-5 hover:shadow-lg hover:shadow-forest/10 transition-all">
           <div className="flex items-center justify-between mb-3">
-            <div className="bg-purple-500/20 p-2.5 rounded-lg">
-              <FolderKanban className="w-5 h-5 text-purple-400" />
+            <div className="bg-forest/20 p-2.5 rounded-lg">
+              <FolderKanban className="w-5 h-5 text-lime/80" />
             </div>
           </div>
-          <p className="text-purple-400 text-sm font-medium mb-1">
+          <p className="text-lime/80 text-sm font-medium mb-1">
             Total Projects
           </p>
-          <p className="text-2xl font-bold text-white">{projects.length}</p>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-2xl font-bold text-chalk">{projects.length}</p>
+          <p className="text-xs text-mist mt-1">
             {completedProjectsCount} selesai
           </p>
         </div>
@@ -350,22 +370,22 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
           <p className="text-orange-400 text-sm font-medium mb-1">
             Avg Project Value
           </p>
-          <p className="text-2xl font-bold text-white">
+          <p className="text-2xl font-bold text-chalk">
             {formatRupiah(avgProjectValue)}
           </p>
-          <p className="text-xs text-slate-400 mt-1">Per project</p>
+          <p className="text-xs text-mist mt-1">Per project</p>
         </div>
       </div>
 
       {/* Main Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Revenue Trend */}
-        <div className="lg:col-span-2 bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-green-500/30 transition-colors">
+        <div className="lg:col-span-2 bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-lime/30 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-bold text-chalk mb-1">
               Revenue & Profit Trend
             </h3>
-            <p className="text-slate-400 text-sm">
+            <p className="text-mist text-sm">
               Tren pendapatan dan keuntungan bulanan
             </p>
           </div>
@@ -405,19 +425,19 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               </ComposedChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-slate-500">
+            <div className="h-[280px] flex items-center justify-center text-mist/70">
               Belum ada data trend
             </div>
           )}
         </div>
 
         {/* Performance Radar */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-purple-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-forest/40 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-bold text-chalk mb-1">
               Performance Score
             </h3>
-            <p className="text-slate-400 text-sm">Overall business metrics</p>
+            <p className="text-mist text-sm">Overall business metrics</p>
           </div>
           <ResponsiveContainer width="100%" height={240}>
             <RadarChart data={performanceData}>
@@ -439,12 +459,12 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       {/* Main Charts Row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Project Status Distribution */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-indigo-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-azure/30 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-bold text-chalk mb-1">
               Project Status
             </h3>
-            <p className="text-slate-400 text-sm">Distribusi status project</p>
+            <p className="text-mist text-sm">Distribusi status project</p>
           </div>
           {projectStatusData.length > 0 ? (
             <ResponsiveContainer width="100%" height={240}>
@@ -468,25 +488,25 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   verticalAlign="bottom"
                   height={36}
                   formatter={(value) => (
-                    <span className="text-slate-300 text-sm">{value}</span>
+                    <span className="text-chalk/80 text-sm">{value}</span>
                   )}
                 />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[240px] flex items-center justify-center text-slate-500">
+            <div className="h-[240px] flex items-center justify-center text-mist/70">
               Belum ada project
             </div>
           )}
         </div>
 
         {/* Income vs Expense */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-green-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-lime/30 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-bold text-chalk mb-1">
               Income vs Expense
             </h3>
-            <p className="text-slate-400 text-sm">
+            <p className="text-mist text-sm">
               Perbandingan pemasukan & pengeluaran
             </p>
           </div>
@@ -519,23 +539,23 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
                   verticalAlign="bottom"
                   height={36}
                   formatter={(value) => (
-                    <span className="text-slate-300 text-sm">{value}</span>
+                    <span className="text-chalk/80 text-sm">{value}</span>
                   )}
                 />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[240px] flex items-center justify-center text-slate-500">
+            <div className="h-[240px] flex items-center justify-center text-mist/70">
               Belum ada transaksi
             </div>
           )}
         </div>
 
         {/* top client */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-blue-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-azure/30 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">Top Clients</h3>
-            <p className="text-slate-400 text-sm">
+            <h3 className="text-lg font-bold text-chalk mb-1">Top Clients</h3>
+            <p className="text-mist text-sm">
               5 klien dengan value tertinggi
             </p>
           </div>
@@ -572,7 +592,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-slate-500">
+            <div className="h-[280px] flex items-center justify-center text-mist/70">
               Belum ada data klien
             </div>
           )}
@@ -580,14 +600,14 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       </div>
 
       {/* Monthly Breakdown */}
-      <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-blue-500/30 transition-colors">
+      <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-azure/30 transition-colors">
         {/* Income & Expense Breakdown */}
-        <div className="bg-slate-800 rounded-xl border border-slate-700 p-6 hover:border-purple-500/30 transition-colors">
+        <div className="bg-[#101C40] rounded-xl border border-white/10 p-6 hover:border-forest/40 transition-colors">
           <div className="mb-6">
-            <h3 className="text-lg font-bold text-white mb-1">
+            <h3 className="text-lg font-bold text-chalk mb-1">
               Monthly Breakdown
             </h3>
-            <p className="text-slate-400 text-sm">
+            <p className="text-mist text-sm">
               Income vs Expense per bulan
             </p>
           </div>
@@ -617,7 +637,7 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-slate-500">
+            <div className="h-[280px] flex items-center justify-center text-mist/70">
               Belum ada data breakdown
             </div>
           )}
@@ -625,32 +645,32 @@ export const AdminReports: React.FC<AdminReportsProps> = ({
       </div>
 
       {/* Summary Statistics */}
-      <div className="bg-slate-800 rounded-xl border border-slate-700 p-6">
-        <h3 className="text-lg font-bold text-white mb-6">
+      <div className="bg-[#101C40] rounded-xl border border-white/10 p-6">
+        <h3 className="text-lg font-bold text-chalk mb-6">
           Ringkasan Statistik
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-slate-700/50 p-4 rounded-lg">
-            <p className="text-slate-400 text-sm mb-1">Total Income</p>
-            <p className="text-xl font-bold text-green-400">
+          <div className="bg-white/[0.05] p-4 rounded-lg">
+            <p className="text-mist text-sm mb-1">Total Income</p>
+            <p className="text-xl font-bold text-lime">
               {formatRupiah(totalIncome)}
             </p>
           </div>
-          <div className="bg-slate-700/50 p-4 rounded-lg">
-            <p className="text-slate-400 text-sm mb-1">Total Expense</p>
+          <div className="bg-white/[0.05] p-4 rounded-lg">
+            <p className="text-mist text-sm mb-1">Total Expense</p>
             <p className="text-xl font-bold text-red-400">
               {formatRupiah(totalExpense)}
             </p>
           </div>
-          <div className="bg-slate-700/50 p-4 rounded-lg">
-            <p className="text-slate-400 text-sm mb-1">Project Value</p>
-            <p className="text-xl font-bold text-white">
+          <div className="bg-white/[0.05] p-4 rounded-lg">
+            <p className="text-mist text-sm mb-1">Project Value</p>
+            <p className="text-xl font-bold text-chalk">
               {formatRupiah(totalProjectValue)}
             </p>
           </div>
-          <div className="bg-slate-700/50 p-4 rounded-lg">
-            <p className="text-slate-400 text-sm mb-1">Active Projects</p>
-            <p className="text-xl font-bold text-indigo-400">
+          <div className="bg-white/[0.05] p-4 rounded-lg">
+            <p className="text-mist text-sm mb-1">Active Projects</p>
+            <p className="text-xl font-bold text-azure">
               {activeProjectsCount}
             </p>
           </div>

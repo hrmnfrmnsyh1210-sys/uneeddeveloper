@@ -1,140 +1,201 @@
-import React from "react";
-import {
-  Smartphone,
-  Monitor,
-  FileText,
-  BarChart3,
-  Database,
-  Layers,
-} from "lucide-react";
+import React, { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { ServiceItem } from "../types";
 
-const services: ServiceItem[] = [
+interface ExtendedServiceItem extends Omit<ServiceItem, "icon"> {
+  contactValue: string;
+  badge: string;
+}
+
+const services: ExtendedServiceItem[] = [
   {
     id: "report",
+    contactValue: "report",
     title: "Pelaporan & Dashboard",
     description:
-      "Ubah data mentah menjadi wawasan bisnis yang berharga melalui dashboard interaktif dan sistem pelaporan otomatis.",
-    icon: <BarChart3 className="w-8 h-8" />,
+      "Ubah data mentah menjadi wawasan bisnis interaktif melalui dashboard real-time dan sistem ekspor laporan otomatis.",
+    badge: "BI & Analytics",
     features: [
       "Real-time Analytics",
-      "Export PDF/Excel Otomatis",
-      "Data Visualization",
-      "Business Intelligence",
+      "Export PDF / Excel Otomatis",
+      "Data Visualization & Chart",
+      "Executive KPI Tracking",
     ],
   },
   {
     id: "web",
+    contactValue: "web",
     title: "Web Application",
     description:
-      "Membangun aplikasi web yang skalabel, aman, dan responsif menggunakan teknologi modern terkini.",
-    icon: <Monitor className="w-8 h-8" />,
+      "Aplikasi web modern, responsif, dan cepat dengan antarmuka rapi menggunakan arsitektur React & Next.js.",
+    badge: "Fullstack Web",
     features: [
-      "React & Next.js",
+      "React, Next.js & TypeScript",
       "Progressive Web Apps (PWA)",
-      "SaaS Development",
-      "Admin Panels",
+      "SaaS & Portal Klien",
+      "High-Speed SEO Ready",
     ],
   },
   {
     id: "mobile",
+    contactValue: "mobile",
     title: "Mobile Application",
     description:
-      "Jangkau pengguna di mana saja dengan aplikasi mobile native performa tinggi untuk iOS dan Android.",
-    icon: <Smartphone className="w-8 h-8" />,
+      "Jangkau pelanggan di genggaman dengan aplikasi iOS & Android berperforma native, UI halus, dan sinkronisasi cloud.",
+    badge: "iOS & Android",
     features: [
       "Flutter & React Native",
-      "iOS & Android",
       "Push Notifications",
-      "Offline Mode",
+      "Offline-First Sync",
+      "Play Store & App Store Ready",
     ],
   },
   {
     id: "backend",
+    contactValue: "custom",
     title: "Backend & API",
     description:
-      "Pondasi kuat untuk aplikasi Anda dengan arsitektur server yang handal dan API yang teroptimasi.",
-    icon: <Database className="w-8 h-8" />,
+      "Pondasi server tangguh, aman, dan terukur untuk menopang trafik tinggi serta integrasi payment gateway maupun pihak ketiga.",
+    badge: "Cloud & API",
     features: [
-      "RESTful API",
-      "GraphQL",
+      "RESTful & GraphQL API",
       "Cloud Infrastructure",
       "Database Optimization",
+      "Auth & Security Hardening",
     ],
   },
   {
     id: "custom",
+    contactValue: "custom",
     title: "Custom System",
     description:
-      "Sistem yang dirancang khusus sesuai dengan alur kerja unik bisnis Anda. Tidak ada batasan fitur.",
-    icon: <Layers className="w-8 h-8" />,
-    features: ["ERP Systems", "CRM Custom", "Inventory Management", "HRIS"],
+      "Sistem operasional yang dibangun presisi mengikuti alur kerja unik perusahaan Anda tanpa batasan template.",
+    badge: "Enterprise Flow",
+    features: [
+      "ERP & Inventory Systems",
+      "CRM & Sales Pipeline",
+      "HRIS & Absensi",
+      "Multi-Branch Sync",
+    ],
   },
   {
     id: "consult",
+    contactValue: "custom",
     title: "Konsultasi IT",
     description:
-      "Bingung mulai dari mana? Diskusikan ide Anda dengan tim ahli kami untuk mendapatkan roadmap terbaik.",
-    icon: <FileText className="w-8 h-8" />,
+      "Diskusikan ide produk digital Anda bersama tim engineer kami untuk merumuskan arsitektur, estimasi, dan roadmap rilis.",
+    badge: "Tech Advisory",
     features: [
       "Tech Stack Advisory",
-      "System Design",
-      "Feasibility Study",
-      "Project Management",
+      "UI/UX Prototyping",
+      "System Architecture",
+      "Agile Project Roadmap",
     ],
   },
 ];
 
-export const Services: React.FC = () => {
+interface ServicesProps {
+  onSelectService?: (serviceValue: string, serviceLabel?: string) => void;
+}
+
+export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
+  const [activeId, setActiveId] = useState<string>("web");
+
+  const handleConsultService = (service: ExtendedServiceItem) => {
+    onSelectService?.(service.contactValue, service.title);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section
       id="services"
-      className="py-24 bg-slate-900 relative overflow-hidden"
+      data-particle-chapter="2"
+      className="relative flex min-h-screen items-center pt-[52vh] pb-20 md:py-28"
     >
-      <div className="absolute top-0 right-0 w-1/2 h-1/2 bg-indigo-600/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+      <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12">
+        <div className="text-scrim max-w-xl">
+          <div
+            data-reveal
+            className="mb-8 font-sans text-[11px] uppercase tracking-[0.26em] text-azure"
+          >
+            02 / Layanan
+          </div>
 
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-indigo-400 font-semibold tracking-wide uppercase mb-3">
-            Layanan Kami
+          <h2
+            data-reveal
+            className="mb-12 font-display text-5xl font-semibold leading-[0.98] text-chalk sm:text-7xl"
+          >
+            <span className="outline-text block">Web, Mobile</span>
+            <span className="block">&amp; Data</span>
           </h2>
-          <h3 className="text-3xl md:text-4xl font-bold text-white mb-6">
-            Solusi Digital Komprehensif
-          </h3>
-          <p className="text-slate-400 text-lg">
-            Kami menyediakan layanan end-to-end mulai dari perencanaan, desain,
-            pengembangan, hingga pemeliharaan sistem.
-          </p>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service) => (
-            <div
-              key={service.id}
-              className="group bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-8 rounded-2xl hover:border-indigo-500/50 hover:bg-slate-800 transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className="bg-slate-900 w-16 h-16 rounded-xl flex items-center justify-center mb-6 text-indigo-400 group-hover:text-white group-hover:bg-indigo-600 transition-colors duration-300 shadow-lg shadow-black/20">
-                {service.icon}
-              </div>
-              <h4 className="text-xl font-bold text-white mb-3">
-                {service.title}
-              </h4>
-              <p className="text-slate-400 mb-6 leading-relaxed">
-                {service.description}
-              </p>
-              <ul className="space-y-2">
-                {service.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-center text-sm text-slate-300"
+          <div className="border-t border-white/15">
+            {services.map((service) => {
+              const active = activeId === service.id;
+              return (
+                <div
+                  key={service.id}
+                  data-reveal
+                  onClick={() => setActiveId(service.id)}
+                  className="group border-b border-white/10 py-5 transition-colors"
+                >
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3
+                      className={`font-display text-2xl font-medium tracking-wide transition-colors sm:text-3xl ${
+                        active
+                          ? "text-lime"
+                          : "text-chalk group-hover:text-azure"
+                      }`}
+                    >
+                      {service.title}
+                    </h3>
+                    <span className="shrink-0 font-sans text-[10px] uppercase tracking-[0.2em] text-mist">
+                      {service.badge}
+                    </span>
+                  </div>
+
+                  <p
+                    className={`mt-2 max-w-lg text-sm leading-relaxed text-mist transition-all duration-300 ${
+                      active
+                        ? "max-h-40 opacity-100"
+                        : "max-h-0 overflow-hidden opacity-0"
+                    }`}
                   >
-                    <span className="w-1.5 h-1.5 bg-indigo-500 rounded-full mr-2"></span>
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+                    {service.description}
+                  </p>
+
+                  <div
+                    className={`grid transition-all duration-300 ${
+                      active
+                        ? "mt-4 grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <ul className="overflow-hidden">
+                      <li className="mb-4 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-mist">
+                        {service.features.map((feature) => (
+                          <span key={feature} className="before:mr-2 before:text-lime before:content-['/']">
+                            {feature}
+                          </span>
+                        ))}
+                      </li>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleConsultService(service);
+                        }}
+                        className="inline-flex items-center gap-1.5 font-sans text-xs font-medium uppercase tracking-[0.18em] text-chalk transition-colors hover:text-lime"
+                      >
+                        Konsultasi Layanan Ini
+                        <ArrowUpRight className="h-3.5 w-3.5 text-lime" />
+                      </button>
+                    </ul>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

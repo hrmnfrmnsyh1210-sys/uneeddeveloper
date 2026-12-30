@@ -1,41 +1,39 @@
 import React from "react";
-import { Code2, Github, Linkedin, Twitter, Instagram } from "lucide-react";
-import { FOOTER_LINKS, SOCIAL_LINKS } from "../constants";
+import { ArrowUp, Github, Linkedin, Twitter, Instagram } from "lucide-react";
+import { FOOTER_LINKS, SOCIAL_LINKS, STUDIO_DESCRIPTION } from "../constants";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
-  Github: <Github className="w-5 h-5" />,
-  Linkedin: <Linkedin className="w-5 h-5" />,
-  Twitter: <Twitter className="w-5 h-5" />,
-  Instagram: <Instagram className="w-5 h-5" />,
+  Github: <Github className="h-4 w-4" />,
+  Linkedin: <Linkedin className="h-4 w-4" />,
+  Twitter: <Twitter className="h-4 w-4" />,
+  Instagram: <Instagram className="h-4 w-4" />,
 };
 
 export const Footer: React.FC = () => {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   return (
-    <footer className="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-sm">
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-          {/* Brand */}
-          <div>
-            <a href="#" className="flex items-center gap-2 mb-6">
-              <div className="bg-slate-800 p-2 rounded-lg text-white">
-                <Code2 className="w-5 h-5" />
-              </div>
-              <span className="text-lg font-bold text-white">
-                Uneed<span className="text-indigo-400">Developer</span>
-              </span>
-            </a>
-            <p className="mb-6 leading-relaxed">
-              Kami membantu perusahaan dan startup membangun produk digital kelas
-              dunia dengan teknologi terkini.
+    <footer className="relative border-t border-white/10 bg-ink/80 pb-10 pt-16 text-mist backdrop-blur-sm">
+      <div className="text-scrim text-scrim-wide mx-auto w-full max-w-[1400px] px-6 md:px-12">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <div className="font-display text-2xl font-semibold tracking-[0.06em] text-chalk">
+              UNEED<span className="text-gradient-brand">DEVELOPER</span>
+            </div>
+            <p className="mt-4 max-w-sm text-xs leading-relaxed">
+              {STUDIO_DESCRIPTION}
             </p>
-            <div className="flex gap-4">
+            <div className="mt-6 flex gap-5">
               {SOCIAL_LINKS.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
+                  aria-label={link.name}
                   target={link.href !== "#" ? "_blank" : undefined}
                   rel={link.href !== "#" ? "noopener noreferrer" : undefined}
-                  className="text-slate-400 hover:text-white transition-colors"
+                  className="text-mist transition-colors hover:text-lime"
                 >
                   {SOCIAL_ICONS[link.name]}
                 </a>
@@ -43,13 +41,17 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Layanan */}
-          <div>
-            <h4 className="text-white font-bold mb-4">Layanan</h4>
-            <ul className="space-y-2">
+          <div className="md:col-span-2">
+            <h4 className="mb-4 font-sans text-[10px] uppercase tracking-[0.22em] text-chalk">
+              Layanan
+            </h4>
+            <ul className="space-y-2.5 text-xs">
               {FOOTER_LINKS.layanan.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="hover:text-indigo-400 transition-colors">
+                  <a
+                    href={link.href}
+                    className="transition-colors hover:text-lime"
+                  >
                     {link.label}
                   </a>
                 </li>
@@ -57,13 +59,17 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Perusahaan */}
-          <div>
-            <h4 className="text-white font-bold mb-4">Perusahaan</h4>
-            <ul className="space-y-2">
+          <div className="md:col-span-3">
+            <h4 className="mb-4 font-sans text-[10px] uppercase tracking-[0.22em] text-chalk">
+              Navigasi
+            </h4>
+            <ul className="space-y-2.5 text-xs">
               {FOOTER_LINKS.perusahaan.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="hover:text-indigo-400 transition-colors">
+                  <a
+                    href={link.href}
+                    className="transition-colors hover:text-lime"
+                  >
                     {link.label}
                   </a>
                 </li>
@@ -71,26 +77,26 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Legal */}
-          <div>
-            <h4 className="text-white font-bold mb-4">Legal</h4>
-            <ul className="space-y-2">
-              {FOOTER_LINKS.legal.map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} className="hover:text-indigo-400 transition-colors">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <div className="md:col-span-2 md:text-right">
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-2 font-sans text-[10px] uppercase tracking-[0.2em] text-mist transition-colors hover:text-lime"
+            >
+              <ArrowUp className="h-3.5 w-3.5 text-lime" />
+              Ke Atas
+            </button>
           </div>
         </div>
 
-        <div className="border-t border-slate-800 pt-8 text-center flex flex-col md:flex-row justify-between items-center">
+        <div className="mt-14 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[11px] text-mist/70 sm:flex-row">
           <p>
-            &copy; {new Date().getFullYear()} Uneed Developer. All rights reserved.
+            &copy; {new Date().getFullYear()} Uneed Developer. All rights
+            reserved.
           </p>
-          <p className="mt-2 md:mt-0">Dibuat dengan ❤️ di Indonesia</p>
+          <p className="font-sans uppercase tracking-[0.18em]">
+            Website &amp; Mobile App Development · Pontianak, Indonesia
+          </p>
         </div>
       </div>
     </footer>

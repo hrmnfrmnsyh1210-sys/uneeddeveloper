@@ -1,6 +1,6 @@
 // ===== Maintenance Mode =====
 export const MAINTENANCE_CONFIG = {
-  ENABLED: true,
+  ENABLED: false,
   VERSION_TARGET: "v2.0",
   ESTIMATED_NOTE: "Segera Hadir",
 } as const;
@@ -42,6 +42,8 @@ export const API = {
 // ===== Navigation =====
 export const NAV_LINKS = [
   { name: "Layanan", href: "#services" },
+  { name: "Showcase", href: "#portfolio" },
+  { name: "Proses", href: "#process" },
   { name: "Kontak", href: "#contact" },
 ] as const;
 
@@ -65,6 +67,10 @@ export const TRUST_INDICATORS = [
   "Support 24/7",
 ] as const;
 
+// ===== Studio Description (existing copy, shared by About & Footer) =====
+export const STUDIO_DESCRIPTION =
+  "Studio pengembangan website dan aplikasi mobile untuk startup, UMKM, hingga enterprise di Indonesia.";
+
 // ===== Service Options (for Contact form) =====
 export const SERVICE_OPTIONS = [
   { value: "web", label: "Web Application" },
@@ -76,20 +82,20 @@ export const SERVICE_OPTIONS = [
 // ===== Footer Links =====
 export const FOOTER_LINKS = {
   layanan: [
-    { label: "Web Development", href: "#" },
-    { label: "Mobile Apps", href: "#" },
-    { label: "Automated Reporting", href: "#" },
-    { label: "UI/UX Design", href: "#" },
+    { label: "Web Development", href: "#services" },
+    { label: "Mobile Apps", href: "#services" },
+    { label: "Automated Reporting", href: "#services" },
+    { label: "Custom System", href: "#services" },
   ],
   perusahaan: [
-    { label: "Tentang Kami", href: "#" },
-    { label: "Karir", href: "#" },
-    { label: "Blog", href: "#" },
-    { label: "Kontak", href: "#" },
+    { label: "Showcase Project", href: "#portfolio" },
+    { label: "Alur Kerja", href: "#process" },
+    { label: "Konsultasi", href: "#contact" },
+    { label: "Kontak", href: "#contact" },
   ],
   legal: [
-    { label: "Privacy Policy", href: "#" },
-    { label: "Terms of Service", href: "#" },
+    { label: "Privacy Policy", href: "#contact" },
+    { label: "Terms of Service", href: "#contact" },
   ],
 } as const;
 
@@ -121,6 +127,10 @@ export const DEFAULT_PORTFOLIO_FORM = {
 };
 
 export const PORTFOLIO_CATEGORIES = [
+  "Platform / SaaS",
+  "Bisnis",
+  "Pemerintahan",
+  "Tools & Open Source",
   "Web App",
   "Mobile App",
   "Reporting",
@@ -130,6 +140,7 @@ export const PORTFOLIO_CATEGORIES = [
 
 export const getDefaultTransactionForm = () => ({
   type: "Income" as const,
+  status: "paid" as const,
   date: new Date().toISOString().split("T")[0],
 });
 

@@ -3,38 +3,250 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Uneed Developer | Sedang Dalam Pemeliharaan</title>
+    <title>Uneed Developer | Jasa Pembuatan Website &amp; Mobile App</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#070B1A",
+              navy: "#1E2F8F",
+              azure: "#1E9BD1",
+              forest: "#1E9E45",
+              lime: "#7AE03A",
+              chalk: "#F4F7FF",
+              mist: "#9AA6C0",
+            },
+            fontFamily: {
+              display: ['"Oswald"', "sans-serif"],
+              sans: ['"Poppins"', "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
     <style>
+      :root {
+        color-scheme: dark;
+        --ink: #070b1a;
+        --navy: #1e2f8f;
+        --azure: #1e9bd1;
+        --forest: #1e9e45;
+        --lime: #7ae03a;
+        --chalk: #f4f7ff;
+        --mist: #9aa6c0;
+      }
+
+      html,
       body {
-        font-family: "Plus Jakarta Sans", sans-serif;
+        background-color: var(--ink);
+        color: var(--chalk);
+        font-family: "Poppins", sans-serif;
       }
-      .font-mono-code {
-        font-family: "JetBrains Mono", monospace;
+
+      .font-display {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
       }
-      /* Custom scrollbar for webkit */
+
+      .admin-shell h2,
+      .admin-shell h3 {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .text-gradient-brand {
+        background: linear-gradient(90deg, var(--azure) 0%, var(--forest) 62%, var(--lime) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .outline-text {
+        color: transparent;
+        -webkit-text-stroke: 1.5px var(--chalk);
+      }
+
+      .outline-text-accent {
+        color: transparent;
+        -webkit-text-stroke: 1.5px var(--azure);
+      }
+
+      /* Keep decorative feathered scrims / marquees from creating horizontal scroll */
+      html,
+      body {
+        overflow-x: clip;
+      }
+
+      /* Feathered dark scrim so particles never hide text or form fields */
+      main {
+        text-shadow: 0 1px 16px rgba(7, 11, 26, 0.9);
+      }
+      .text-scrim {
+        position: relative;
+        isolation: isolate;
+      }
+      .text-scrim::before {
+        content: "";
+        position: absolute;
+        inset: -2.5rem -3rem;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(7, 11, 26, 0.9) 0%,
+          rgba(7, 11, 26, 0.7) 50%,
+          rgba(7, 11, 26, 0.34) 72%,
+          rgba(7, 11, 26, 0) 90%
+        );
+      }
+      .text-scrim-wide::before {
+        inset: -3rem -5rem;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(7, 11, 26, 0.88) 0%,
+          rgba(7, 11, 26, 0.68) 55%,
+          rgba(7, 11, 26, 0.24) 80%,
+          rgba(7, 11, 26, 0) 92%
+        );
+      }
+      .text-scrim-soft {
+        position: relative;
+        isolation: isolate;
+      }
+      .text-scrim-soft::before {
+        content: "";
+        position: absolute;
+        inset: -2rem -3rem;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          rgba(7, 11, 26, 0.84) 0%,
+          rgba(7, 11, 26, 0.74) 60%,
+          rgba(7, 11, 26, 0.4) 82%,
+          rgba(7, 11, 26, 0) 96%
+        );
+      }
+
+      @media (max-width: 767px) {
+        .outline-text,
+        .outline-text-accent {
+          -webkit-text-stroke-width: 1px;
+        }
+        .text-scrim::before,
+        .text-scrim-wide::before {
+          inset: -1.5rem -1.25rem;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(7, 11, 26, 0.92) 0%,
+            rgba(7, 11, 26, 0.86) 70%,
+            rgba(7, 11, 26, 0.5) 90%,
+            rgba(7, 11, 26, 0) 100%
+          );
+        }
+        .text-scrim-soft::before {
+          inset: -1.25rem -0.75rem;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(7, 11, 26, 0.9) 0%,
+            rgba(7, 11, 26, 0.82) 68%,
+            rgba(7, 11, 26, 0.45) 88%,
+            rgba(7, 11, 26, 0) 100%
+          );
+        }
+      }
+
+      /* Fade + slide reveal */
+      [data-reveal] {
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: opacity, transform;
+      }
+      [data-reveal].is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Horizontal marquee */
+      @keyframes marquee-scroll {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .animate-marquee {
+        display: flex;
+        width: max-content;
+        animation: marquee-scroll 34s linear infinite;
+      }
+      .animate-marquee-slow {
+        display: flex;
+        width: max-content;
+        animation: marquee-scroll 48s linear infinite;
+      }
+      .animate-marquee:hover,
+      .animate-marquee-slow:hover {
+        animation-play-state: paused;
+      }
+
+      /* Hide native cursor only after CustomCursor has successfully mounted */
+      html.custom-cursor-enabled,
+      html.custom-cursor-enabled body,
+      html.custom-cursor-enabled a,
+      html.custom-cursor-enabled button,
+      html.custom-cursor-enabled input,
+      html.custom-cursor-enabled textarea,
+      html.custom-cursor-enabled select,
+      html.custom-cursor-enabled label,
+      html.custom-cursor-enabled [role="button"] {
+        cursor: none !important;
+      }
+
       ::-webkit-scrollbar {
-        width: 8px;
+        width: 6px;
       }
       ::-webkit-scrollbar-track {
-        background: #0f172a;
+        background: var(--ink);
       }
       ::-webkit-scrollbar-thumb {
-        background: #334155;
-        border-radius: 4px;
+        background: #1e2f8f;
+        border-radius: 9999px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #475569;
+        background: var(--azure);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .animate-marquee,
+        .animate-marquee-slow {
+          animation: none !important;
+        }
       }
     </style>
   </head>
-  <body
-    class="bg-slate-950 text-slate-50 antialiased overflow-x-hidden selection:bg-indigo-500 selection:text-white"
-  >
+  <body class="bg-ink text-chalk antialiased overflow-x-hidden selection:bg-lime selection:text-ink">
     <div id="root"></div>
     <script type="module" src="./index.tsx"></script>
   </body>

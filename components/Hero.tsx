@@ -1,81 +1,97 @@
 import React from "react";
+import { ArrowRight, CheckCircle2, Instagram, Sparkles } from "lucide-react";
 import { Button } from "./Button";
-import { ArrowRight, CheckCircle2, Instagram } from "lucide-react";
 import { CONTACT, TRUST_INDICATORS } from "../constants";
 
+const scrollTo = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+};
+
 export const Hero: React.FC = () => {
-  const scrollToContact = () => {
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 overflow-hidden">
-      {/* Abstract Background */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-600/20 rounded-full blur-[100px]"></div>
-        <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-teal-500/10 rounded-full blur-[100px]"></div>
-      </div>
-
-      <div className="container mx-auto px-6">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700 text-indigo-300 text-sm font-medium mb-6">
-            <span className="flex h-2 w-2 relative">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-            </span>
-            Sekarang Menerima Proyek Baru
+    <section
+      id="hero"
+      data-particle-chapter="0"
+      className="relative flex min-h-screen items-center pt-[52vh] pb-20 md:pt-28 md:pb-24"
+    >
+      <div className="mx-auto w-full max-w-[1400px] px-6 md:px-12">
+        <div className="text-scrim max-w-2xl">
+          <div
+            data-reveal
+            className="mb-8 inline-flex items-center gap-3 font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-mist"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-lime" />
+            Uneed Developer v2.0 • Open for Projects
           </div>
 
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white leading-tight tracking-tight mb-8">
-            Bangun{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-teal-400">
-              Aplikasi Impian
-            </span>
-            <br />
-            Tanpa Batas.
+          <h1
+            data-reveal
+            className="font-display text-6xl font-semibold leading-[0.94] tracking-[0.01em] text-chalk sm:text-8xl lg:text-[7rem]"
+          >
+            <span className="outline-text block">Bangun Website</span>
+            <span className="block">&amp; Mobile App</span>
+            <span className="block">Untuk Bisnis Anda.</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Mitra teknologi terpercaya untuk pembuatan Laporan Otomatis, Website
-            Modern, dan Aplikasi Mobile yang membantu bisnis Anda berkembang
-            lebih cepat.
+          <p
+            data-reveal
+            className="mt-8 max-w-xl text-sm leading-relaxed text-mist sm:text-base"
+          >
+            Kami merancang Website Interaktif, Aplikasi Mobile berperforma tinggi,
+            dan Sistem Pelaporan Otomatis yang membuat brand Anda tampil
+            menonjol dan bekerja jauh lebih cepat.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+          <div
+            data-reveal
+            className="mt-10 flex flex-wrap items-center gap-6"
+          >
             <Button
               variant="primary"
-              className="w-full sm:w-auto h-14 !text-lg !px-8"
-              rightIcon={<ArrowRight className="w-5 h-5" />}
-              onClick={scrollToContact}
+              rightIcon={<ArrowRight className="h-4 w-4" />}
+              onClick={() => scrollTo("portfolio")}
+              className="h-12 border-0 bg-gradient-to-r from-azure to-lime px-7 text-sm font-semibold tracking-wide text-ink shadow-none transition-opacity hover:opacity-90"
             >
-              Konsultasi Gratis
+              Lihat Portofolio
             </Button>
+            <button
+              type="button"
+              onClick={() => scrollTo("contact")}
+              className="inline-flex h-12 items-center gap-2 text-sm font-medium tracking-wide text-chalk transition-colors hover:text-lime"
+            >
+              <Sparkles className="h-4 w-4 text-azure" />
+              Konsultasi Gratis
+            </button>
             <a
               href={CONTACT.INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto"
+              aria-label="Instagram Uneed Developer"
+              className="text-mist transition-colors hover:text-lime"
             >
-              <Button
-                variant="outline"
-                className="w-full h-14 !text-lg !px-8"
-                leftIcon={<Instagram className="w-5 h-5" />}
-              >
-                Instagram Kami
-              </Button>
+              <Instagram className="h-5 w-5" />
             </a>
           </div>
 
-          {/* Trust Indicators */}
-          <div className="flex flex-wrap justify-center gap-4 md:gap-12 text-slate-500 font-medium text-sm">
+          <div
+            data-reveal
+            className="mt-12 flex flex-wrap gap-x-8 gap-y-3 text-xs tracking-wide text-mist"
+          >
             {TRUST_INDICATORS.map((indicator) => (
               <div key={indicator} className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-indigo-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-lime" />
                 <span>{indicator}</span>
               </div>
             ))}
           </div>
         </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-8 right-6 hidden font-sans text-[10px] uppercase tracking-[0.28em] text-mist/60 md:block md:right-12"
+      >
+        Scroll to shape the story ↓
       </div>
     </section>
   );
